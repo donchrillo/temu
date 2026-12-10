@@ -39,8 +39,6 @@ When project reality and this file diverge, trust these sources in this order:
 - Backend routes are primarily attached through module routers and shared routers
 - Core active modules are currently:
   - `modules/temu`
-  - `modules/pdf_reader`
-  - `modules/csv_verarbeiter`
   - `modules/shared`
   - `workers`
 
@@ -48,11 +46,6 @@ When project reality and this file diverge, trust these sources in this order:
 
 - `frontend-react/` is the active frontend application
 - The frontend uses Vite, React 19, TypeScript, Tailwind, and TanStack Query
-
-### Transitional area
-
-- `modules/temu_datev/` exists in the repo but is not yet fully integrated into the main gateway/frontend architecture
-- It currently contains imported standalone backend/frontend structure that should be treated as migration work, not as the canonical architecture
 
 ---
 
@@ -121,7 +114,6 @@ npx tsc --noEmit
 - Keep runtime data outside Git
 - Prefer central settings over hardcoded local paths
 - Follow the existing `data/` layout and shared config patterns
-- Treat `modules/temu_datev/` path handling as an active migration area
 
 ---
 

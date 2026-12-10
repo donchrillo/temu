@@ -2,9 +2,7 @@
 UI Router - Frontend Pages
 
 Enthält alle UI-Routen für:
-- PDF-Reader (/pdf)
 - TEMU Dashboard (/temu)
-- CSV Verarbeiter (/csv)
 - API Documentation (/docs)
 - Root (/)
 - PWA Manifest (/manifest.json)
@@ -39,31 +37,15 @@ def get_ui_router(frontend_dir: Path) -> APIRouter:
                 "message": "TEMU ERP System Gateway",
                 "version": "2.0.0",
                 "modules": {
-                    "pdf": "/pdf",
-                    "temu": "/temu",
-                    "csv": "/csv"
+                    "temu": "/temu"
                 },
                 "docs": "/docs",
                 "error": "React Frontend nicht gefunden. Bitte 'npm run build' ausführen."
             }
 
-    @router.get("/pdf")
-    async def pdf_ui():
-        """PDF-Reader UI - React Frontend"""
-        if react_dist_dir.exists():
-            return FileResponse(str(react_dist_dir / "index.html"))
-        raise HTTPException(status_code=404, detail="React Frontend not found")
-
     @router.get("/temu")
     async def temu_ui():
         """TEMU Dashboard - React Frontend"""
-        if react_dist_dir.exists():
-            return FileResponse(str(react_dist_dir / "index.html"))
-        raise HTTPException(status_code=404, detail="React Frontend not found")
-
-    @router.get("/csv")
-    async def csv_ui():
-        """CSV Verarbeiter UI - React Frontend"""
         if react_dist_dir.exists():
             return FileResponse(str(react_dist_dir / "index.html"))
         raise HTTPException(status_code=404, detail="React Frontend not found")

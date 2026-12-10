@@ -18,7 +18,6 @@ Refer to `AI_CLI_GUIDELINES.md` for the maintained canonical version.
 - **Dev API port:** `8888`
 - **Dev frontend port:** `8501` (Vite, `strictPort`; global scheme: Vite = backend + 100)
 - **Production URL:** `https://temu.toci-lan.app` (Caddy wildcard block `*.toci-lan.app`, Let's Encrypt; LAN/VPN direct, from outside via Cloudflare Tunnel + Access). The old `https://temu.lan` (`tls internal`) runs in parallel during the transition.
-- **Transition area:** `modules/temu_datev/` exists but is not yet fully integrated into the main gateway/frontend structure
 
 ---
 

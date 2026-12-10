@@ -2,12 +2,11 @@
 Unified API Gateway - TEMU ERP System
 
 Kombiniert alle Module:
-- PDF-Reader (modules/pdf_reader)
 - TEMU Integration (modules/temu)
 - Job Scheduler (workers)
 - Shared Services (modules/shared)
 
-Läuft auf Port 8000
+Läuft auf Port 8401
 """
 
 import sys
@@ -29,9 +28,7 @@ from modules.shared import app_logger
 from modules.shared.startup.validation import validate_startup_config
 
 # Module imports
-from modules.pdf_reader import get_router as get_pdf_router
 from modules.temu import get_router as get_temu_router
-from modules.csv_verarbeiter.router import router as csv_router
 
 # Router Imports (extrahiert)
 from modules.shared.routers.static_router import get_static_router
@@ -86,7 +83,7 @@ frontend_dir = Path(__file__).resolve().parent / "frontend-react" / "dist"
 
 app = FastAPI(
     title="TEMU ERP System",
-    description="Unified API Gateway für PDF-Processing & TEMU Integration",
+    description="API Gateway für den TEMU-Abgleich",
     version="2.0.0",
     lifespan=lifespan,
     docs_url="/api/docs",
@@ -123,25 +120,11 @@ async def cache_vorgaben(request: Request, call_next):  # type: ignore[no-untype
 # Module einbinden (include_router)
 # ═══════════════════════════════════════════════════════════════
 
-# PDF-Reader Modul
-app.include_router(
-    get_pdf_router(),
-    prefix="/api/pdf",
-    tags=["PDF Processor"]
-)
-
 # TEMU Modul
 app.include_router(
     get_temu_router(),
     prefix="/api/temu",
     tags=["TEMU Integration"]
-)
-
-# CSV Verarbeiter Modul
-app.include_router(
-    csv_router,
-    prefix="/api/csv",
-    tags=["CSV Verarbeiter"]
 )
 
 # Log Router (extrahiert)
@@ -167,7 +150,7 @@ async def health():
         "status": "ok",
         "timestamp": datetime.now().isoformat(),
         "version": "2.0.0",
-        "modules": ["pdf-reader", "temu", "csv-verarbeiter"]
+        "modules": ["temu"]
     }
 
 # UI Router (extrahiert)

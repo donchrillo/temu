@@ -26,6 +26,23 @@ Jeder Agent dokumentiert seine Änderungen in folgendem Format:
 
 ---
 
+### 2026-12-10 - Claude Opus 5.5
+**Modul/Datei:** `modules/pdf_reader/`, `modules/csv_verarbeiter/`, `main.py`, `modules/shared/routers/ui_router.py`, `frontend-react/src/`
+**Art der Änderung:** Refactoring
+**Beschreibung:** PDF-Reader und CSV-Verarbeiter komplett entfernt; die App ist nur noch der TEMU-Abgleich.
+**Details:**
+- Module, Router (`/api/pdf`, `/api/csv`), UI-Routen `/pdf` und `/csv`, Frontend-Seiten und `csvApi` gelöscht
+- Dashboard-Seite, `StatsCard` und ungenutzte Frontend-APIs (`statsApi`, `ordersApi`, `inventoryApi`) entfernt; `/` leitet auf `/temu`
+- Sidebar, Kopfzeile (Suche/Dark-Mode/Glocke ohne Funktion) und AppShell entfernt; eine Seite mit Titel „Temu Sync“, Hell/Dunkel folgt dem System
+- Log-Filter repariert (filterte vorher gar nicht; Abgleich über job_id-Präfixe `sync_*`/`temu_*`)
+- Fehler beim Starten/Umschalten/Intervall von Jobs werden als Hinweis angezeigt statt nur in der Konsole
+- „Tage zurück“ prüft 1–365 (leeres Feld schickte vorher days_back=0)
+- Ungenutzte Komponenten, `inventory.tsx`, Barrel-Dateien und das Request-console.log entfernt; Job-Zeilen brechen auf dem Handy um
+- `requirements.txt`: pdfplumber, PyPDF2, chardet entfernt
+- `modules/temu_datev/` (nicht eingebunden) und die Laufzeitdaten `data/pdf_reader`, `data/csv_verarbeiter` gelöscht
+
+---
+
 ### 2026-04-14 - Claude Sonnet 4.6
 **Modul/Datei:** `frontend-react/src/lib/api-client.ts`
 **Art der Änderung:** Bug Fix

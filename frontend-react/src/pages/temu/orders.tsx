@@ -15,6 +15,21 @@ const ORDER_STATUS_OPTIONS = [
   { value: 5, label: '5 - RECEIPTED (Order received)' },
 ];
 
+// Log-Filter: Ein Job schreibt unter mehreren job_id-Präfixen (Scheduler-Job + Workflow/API-Schritte).
+// Die Zahl hinter dem Präfix ist die Startzeit des Prozesses, daher Abgleich nur über das Präfix.
+const LOG_PREFIXES: Record<string, string[]> = {
+  sync_orders: ['sync_orders_', 'temu_orders_'],
+  sync_inventory: ['sync_inventory_', 'temu_inventory_'],
+};
+
+function fehlertext(err: unknown): string {
+  const e = err as { response?: { status?: number; data?: { detail?: unknown } }; message?: string };
+  const detail = e.response?.data?.detail;
+  if (typeof detail === 'string') return detail;
+  if (e.response?.status) return `Server antwortet mit Fehler ${e.response.status}`;
+  return e.message || 'Unbekannter Fehler';
+}
+
 export function TemuOrders() {
   const queryClient = useQueryClient();
   const [logFilter, setLogFilter] = useState('temu');
@@ -25,7 +40,7 @@ export function TemuOrders() {
   
   // Order sync params
   const [orderStatus, setOrderStatus] = useState(2);
-  const [orderDays, setOrderDays] = useState(7);
+  const [orderDays, setOrderDays] = useState('7');
   const [orderVerbose, setOrderVerbose] = useState(false);
   
   // Inventory sync params
@@ -45,8 +60,8 @@ export function TemuOrders() {
 
   // ============ Logs Query ============
   const { data: logsData, isLoading: logsLoading, refetch: refetchLogs } = useQuery({
-    queryKey: ['logs', logFilter],
-    queryFn: () => logsApi.getRecent(50),
+    queryKey: ['logs'],
+    queryFn: () => logsApi.getRecent(500),
     retry: 1,
     refetchInterval: () => {
       const jobs: any[] = jobsData || [];
@@ -89,7 +104,15 @@ export function TemuOrders() {
   const isTriggering = triggerJobMutation.isPending;
 
   const jobs = jobsData || [];
-  const logs = logsData || [];
+  const logPrefixes = LOG_PREFIXES[logFilter];
+  const logs = (logsData || [])
+    .filter((l) => !logPrefixes || logPrefixes.some((p) => l.job_id?.startsWith(p)))
+    .slice(0, 50);
+
+  const orderDaysNum = Number(orderDays);
+  const orderDaysValid = Number.isInteger(orderDaysNum) && orderDaysNum >= 1 && orderDaysNum <= 365;
+
+  const mutationError = triggerJobMutation.error ?? toggleJobMutation.error ?? updateScheduleMutation.error;
 
   const temuJobs = jobs.filter((j: any) => 
     j.config?.job_type === 'sync_orders' || 
@@ -106,11 +129,12 @@ export function TemuOrders() {
   };
 
   const handleConfirmOrderSync = () => {
+    if (!orderDaysValid) return;
     triggerJobMutation.mutate({ 
       jobType: 'sync_orders',
       params: { 
         parent_order_status: orderStatus, 
-        days_back: orderDays,
+        days_back: orderDaysNum,
         verbose: orderVerbose 
       }
     });
@@ -157,9 +181,15 @@ export function TemuOrders() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-text">TEMU Integration</h1>
-        <p className="text-text-secondary">Marktplatz-Anbindung</p>
+        <h1 className="text-2xl font-semibold text-text">Temu Sync</h1>
+        <p className="text-text-secondary">Abgleich JTL ↔ Temu-Marktplatz</p>
       </div>
+
+      {mutationError && (
+        <div role="alert" className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-700 text-sm">
+          Aktion fehlgeschlagen: {fehlertext(mutationError)}
+        </div>
+      )}
 
       {/* === SCHEDULED JOBS === */}
       <section>
@@ -194,7 +224,7 @@ export function TemuOrders() {
                   const isOrders = job.config?.job_type === 'sync_orders';
 
                   return (
-                    <div key={job.job_id} className="flex items-center justify-between p-3 bg-background rounded-lg border border-border">
+                    <div key={job.job_id} className="flex flex-wrap items-center justify-between gap-3 p-3 bg-background rounded-lg border border-border">
                       <div className="flex items-center gap-3">
                         <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-white ${
                           isOrders ? 'bg-primary' : 'bg-success'
@@ -332,12 +362,15 @@ export function TemuOrders() {
               min={1}
               max={365}
               value={orderDays}
-              onChange={(e) => setOrderDays(Number(e.target.value))}
+              onChange={(e) => setOrderDays(e.target.value)}
               className="w-full px-3 py-2 bg-background border border-border rounded-md text-sm"
             />
             <p className="text-xs text-text-secondary mt-1">
               Wie viele Tage in die Vergangenheit sollen Orders gesucht werden?
             </p>
+            {!orderDaysValid && (
+              <p className="text-xs text-red-600 mt-1">Bitte eine ganze Zahl von 1 bis 365 eingeben.</p>
+            )}
           </div>
 
           {/* Verbose Checkbox */}
@@ -359,7 +392,7 @@ export function TemuOrders() {
             <Button variant="secondary" onClick={() => setShowOrderDialog(false)}>
               Abbrechen
             </Button>
-            <Button variant="primary" onClick={handleConfirmOrderSync}>
+            <Button variant="primary" onClick={handleConfirmOrderSync} disabled={!orderDaysValid}>
               Starten
             </Button>
           </div>
