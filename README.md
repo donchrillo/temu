@@ -140,4 +140,4 @@ Die Dateien in `docs/`, `deploy/` und `.opencode/` stammen aus unserem internen 
 
 ---
 
-Kein offizielles Produkt von Temu oder JTL-Software. Nutzung auf eigene Gefahr.
+Lizenz: [MIT](LICENSE). Kein offizielles Produkt von Temu oder JTL-Software. Nutzung auf eigene Gefahr.
